@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block start %}
+
+
+
+<div class = "container" mt-5>
+
+<form class="col-6 mx-auto m-5 card p-3 shadow-lg" method ="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <h2> Add Receipe</h2>
+    <hr>
+  <div class="mb-3">
+    <label for="exampleInputReciepeName" class="form-label">Receipe Name</label>
+    <input name="receipe_name" required type="text" class="form-control">
+  </div>
+  <div class="mb-3">
+    <label for="exampleInputDescription"  class="form-label">Receipe Description</label>
+    <textarea class="form-control" name ="receipe_description" required></textarea>
+  </div>
+   <div class="mb-3">
+    <label for="exampleInputImage" class="form-label">Receipe Image</label>
+    <input name = "receipe_image" type ="file" class ="form-control">
+  </div>
+
+  <button type="submit" class="btn btn-sucess">Add Receipe</button>
+</form>
+<hr>
+    <div class = "mt-5">
+        <div class = "mx-auto col-6">
+            <form method = "GET">
+
+            <div class="mb-3">
+                <label class="form-label">Search Food</label>
+
+                <input 
+                name="search"  
+                type="text" 
+                value = "{{search}}"
+                class="form-control"
+                placeholder="Search receipe"
+                list = "receipe-suggestions"
+                autocomplete="off">
+
+                <datalist id = "receipe-suggestions">
+                    {% for name in receipe_names %}
+                        <option value = "{{name}}">
+                    {% endfor %}
+                </datalist>
+            </div>
+                <button type = "submit" class ="btn btn-primary">Search</button>
+                <a href = "/receipes/" class = "btn btn-success">Home</a>
+        </form>
+        </div>
+    </div>
+
+  <table class="table mt-5">
+  <thead>
+    <tr>
+      <th scope="col">#</th>
+      <th scope="col">Receipe Name</th>
+      <th scope="col">Receipe Desc</th>
+      <th scope="col">Image</th>
+      <th scope="col">Actions</th>
+
+    </tr>
+  </thead>
+  <tbody>
+    {% for receipe in receipes %}
+    <tr>
+      <th scope="row">{{forloop.counter}}</th>
+      <td>{{receipe.receipe_name}}</td>
+      <td>{{receipe.receipe_description}}</td>
+      <td>
+        <img src="/media/{{receipe.receipe_image}}" style = "height : 100px"> </td>
+      <td>
+        <a href="/delete-receipe/{{receipe.id}}/" class ="btn btn-danger m-2">Delete</a>
+        <a href="/update-receipe/{{receipe.id}}/" class ="btn btn-success">Update</a>
+
+      </td> 
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="mt-4">
+
+    {% if page_obj.has_previous %}
+
+        <a href="?search={{ search|urlencode }}&page=1"
+           class="btn btn-primary">
+            First
+        </a>
+
+        <a href="?search={{ search|urlencode }}&page={{ page_obj.previous_page_number }}"
+           class="btn btn-primary">
+            Previous
+        </a>
+
+    {% endif %}
+
+    <span>
+        Page {{ page_obj.number }}
+        of {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+
+        <a href="?search={{ search|urlencode }}&page={{ page_obj.next_page_number }}"
+           class="btn btn-primary">
+            Next
+        </a>
+
+        <a href="?search={{ search|urlencode }}&page={{ page_obj.paginator.num_pages }}"
+           class="btn btn-primary">
+            Last
+        </a>
+
+    {% endif %}
+
+</div>
+  
+
+
+</div>
+
+{% endblock %}
